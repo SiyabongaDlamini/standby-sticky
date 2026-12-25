@@ -1,0 +1,117 @@
+[package]
+name = "standby-sticky"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+global-hotkey = "0.7"
+objc2 = "0.6"
+block2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = [
+    "std",
+    "alloc",
+    "block2",
+    "objc2-core-foundation",
+    "NSArray",
+    "NSAttributedString",
+    "NSData",
+    "NSDate",
+    "NSDictionary",
+    "NSGeometry",
+    "NSNotification",
+    "NSObject",
+    "NSRange",
+    "NSRunLoop",
+    "NSString",
+    "NSThread",
+    "NSTimer",
+    "NSUndoManager",
+    "NSValue",
+] }
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+    "std",
+    "alloc",
+    "block2",
+    "bitflags",
+    "objc2-core-foundation",
+    "objc2-core-graphics",
+    "objc2-quartz-core",
+    "NSAppearance",
+    "NSApplication",
+    "NSAttributedString",
+    "NSBezierPath",
+    "NSBitmapImageRep",
+    "NSButton",
+    "NSCell",
+    "NSClipView",
+    "NSColor",
+    "NSColorSpace",
+    "NSControl",
+    "NSCursor",
+    "NSEvent",
+    "NSFont",
+    "NSFontDescriptor",
+    "NSGradient",
+    "NSGraphics",
+    "NSGraphicsContext",
+    "NSHapticFeedback",
+    "NSImage",
+    "NSImageRep",
+    "NSLayoutManager",
+    "NSMenu",
+    "NSMenuItem",
+    "NSPanel",
+    "NSPasteboard",
+    "NSParagraphStyle",
+    "NSResponder",
+    "NSRunningApplication",
+    "NSScreen",
+    "NSScrollView",
+    "NSScroller",
+    "NSShadow",
+    "NSSound",
+    "NSStatusBar",
+    "NSStatusBarButton",
+    "NSStatusItem",
+    "NSStringDrawing",
+    "NSText",
+    "NSTextContainer",
+    "NSTextStorage",
+    "NSTextView",
+    "NSTrackingArea",
+    "NSView",
+    "NSVisualEffectView",
+    "NSWindow",
+] }
+objc2-quartz-core = { version = "0.3", default-features = false, features = [
+    "std",
+    "alloc",
+    "objc2-core-foundation",
+    "objc2-core-graphics",
+    "CALayer",
+    "CAMediaTiming",
+] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = [
+    "std",
+    "alloc",
+    "objc2",
+    "CFCGTypes",
+] }
+objc2-core-graphics = { version = "0.3", default-features = false, features = [
+    "std",
+    "alloc",
+    "objc2",
+    "CGColor",
+    "CGContext",
+    "CGGeometry",
+    "CGPath",
+    "CGWindowLevel",
+] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
