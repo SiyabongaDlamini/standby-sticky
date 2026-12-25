@@ -245,11 +245,13 @@ impl SizePreset {
         }
     }
 
-    pub fn next(self) -> Self {
+    /// Cycles strictly among the 3 square sticky sizes (`Compact → Standard → Large → Compact`).
+    /// Mini Pill mode is handled exclusively by `Action::TogglePill` so the two buttons never conflict.
+    pub fn next_square(self) -> Self {
         match self {
             SizePreset::Compact => SizePreset::Standard,
             SizePreset::Standard => SizePreset::Large,
-            SizePreset::Large => SizePreset::Pill,
+            SizePreset::Large => SizePreset::Compact,
             SizePreset::Pill => SizePreset::Standard,
         }
     }
@@ -644,8 +646,8 @@ impl AppState {
                     self.pending_blur_editor = true;
                 } else {
                     self.pending_sync_editor_content = true;
-                    self.pending_sync_editor_style = true;
                 }
+                self.pending_sync_editor_style = true;
                 self.pending_sound = Some(SoundCue::Tap);
             }
             Action::NewNote => {
@@ -839,15 +841,12 @@ impl AppState {
                 }
             }
             Action::CycleSize => {
-                if !self.config.size_preset.is_pill() {
-                    self.config.last_expanded_size = self.config.size_preset;
-                }
-                self.config.size_preset = self.config.size_preset.next();
-                if !self.config.size_preset.is_pill() {
-                    self.config.last_expanded_size = self.config.size_preset;
+                if self.config.size_preset.is_pill() {
+                    self.config.size_preset = self.config.last_expanded_size;
+                    self.pending_sync_editor_content = true;
                 } else {
-                    self.editing = false;
-                    self.pending_blur_editor = true;
+                    self.config.size_preset = self.config.size_preset.next_square();
+                    self.config.last_expanded_size = self.config.size_preset;
                 }
                 self.pending_resize = true;
                 self.pending_sync_editor_style = true;
@@ -929,6 +928,34 @@ mod tests {
         assert_eq!(SizePreset::Compact.dimensions(), (228.0, 228.0));
         assert_eq!(SizePreset::Standard.dimensions(), (268.0, 268.0));
         assert_eq!(SizePreset::Large.dimensions(), (324.0, 324.0));
+    }
+
+    #[test]
+    fn cycle_size_only_cycles_squares_and_toggle_pill_restores_exact_size() {
+        let mut st = AppState::new_preview();
+        assert_eq!(st.config.size_preset, SizePreset::Standard);
+
+        // Resize button cycles strictly Standard -> Large -> Compact -> Standard (never Pill!)
+        st.apply_action(Action::CycleSize);
+        assert_eq!(st.config.size_preset, SizePreset::Large);
+        st.apply_action(Action::CycleSize);
+        assert_eq!(st.config.size_preset, SizePreset::Compact);
+        st.apply_action(Action::CycleSize);
+        assert_eq!(st.config.size_preset, SizePreset::Standard);
+
+        // Mini Pill button toggles Pill <-> exact previous square size
+        st.apply_action(Action::CycleSize); // Large
+        assert_eq!(st.config.size_preset, SizePreset::Large);
+        st.apply_action(Action::TogglePill);
+        assert_eq!(st.config.size_preset, SizePreset::Pill);
+        st.apply_action(Action::TogglePill);
+        assert_eq!(st.config.size_preset, SizePreset::Large);
+
+        // Switching to Stack view must always trigger editor visibility sync
+        st.pending_sync_editor_style = false;
+        st.apply_action(Action::SetView(ViewMode::Stack));
+        assert!(st.pending_sync_editor_style);
+        assert!(st.pending_blur_editor);
     }
 
     #[test]

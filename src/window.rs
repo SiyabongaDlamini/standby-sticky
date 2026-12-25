@@ -1210,6 +1210,17 @@ impl StandByView {
         }
         if sync_style || resize_preset.is_some() || sync_content {
             self.sync_editor_layout_and_style();
+        } else {
+            // Defense-in-depth: ensure the embedded NSTextView is never visible in Stack or Pill views
+            let show_editor = {
+                let st = self.ivars().state.borrow();
+                !st.config.size_preset.is_pill() && st.config.view_mode == ViewMode::Note
+            };
+            if let Some(ref sv) = *self.ivars().scroll_view.borrow() {
+                if sv.isHidden() == show_editor {
+                    sv.setHidden(!show_editor);
+                }
+            }
         }
 
         if sync_ct {

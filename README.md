@@ -145,7 +145,7 @@ This builds the release binary, generates `AppIcon.icns`, bundles `dist/StandByS
 | Toggle Click-Through Ghost Mode | Global `⌘⇧G`, right-click `◐`, or Menu Bar |
 | Cycle paper opacity | Left-click `◐` or press `T` |
 | Toggle Night Mode (crimson tint) | Click `☾` or press `M` |
-| Resize (`Pill` / `Compact` / `Standard` / `Large`) | Click `⤢` or press `0` / `1` / `2` / `3` |
+| Resize square (`Compact` / `Standard` / `Large`) | Click `⤢` or press `1` / `2` / `3` (`0` for Mini Pill) |
 | Toggle Apple sounds & haptics | Click speaker icon or press `S` |
 | Hide to `Sticky` Menu Bar item | Click `×`, press `H`, or press `Esc` twice |
 
